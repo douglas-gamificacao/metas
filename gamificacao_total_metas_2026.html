@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gamificação Total — Metas 2026</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --azul: #1a7fc4;
+      --laranja: #e87c1e;
+      --verde: #3aaa5c;
+      --vermelho: #e24b4a;
+      --bg: #ffffff;
+      --bg2: #f7f7f7;
+      --border: #e8e8e8;
+      --text: #222;
+      --text2: #666;
+      --text3: #aaa;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      padding: 1.25rem;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem; padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--azul) 0%, var(--azul) 38%, var(--laranja) 38%, var(--laranja) 68%, var(--verde) 68%, var(--verde) 100%);
+      position: relative; overflow: hidden;
+    }
+    .header::before {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(255,255,255,0.87);
+    }
+    .header-inner { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; }
+    .header-badge {
+      width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--azul), var(--verde));
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .header-title { font-size: 16px; font-weight: 600; line-height: 1.2; }
+    .header-title .g { color: var(--laranja); }
+    .header-title .a { color: var(--verde); }
+    .header-title .t { color: var(--azul); }
+    .header-title .i { color: var(--azul); font-style: italic; font-size: 14px; }
+    .header-sub { font-size: 12px; color: #555; margin-top: 3px; }
+    .header-year {
+      margin-left: auto; background: var(--laranja); color: #fff;
+      font-size: 12px; font-weight: 600; padding: 4px 10px;
+      border-radius: 99px; flex-shrink: 0;
+    }
+
+    /* BARRA GERAL */
+    .geral-bar {
+      background: var(--bg); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: .85rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .gb-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; flex-wrap: wrap; gap: 6px; }
+    .gb-label { font-size: 11px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+    .gb-vals { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+    .gb-from { color: var(--text3); }
+    .gb-to { font-size: 15px; font-weight: 600; color: var(--laranja); }
+    .gb-pct { font-size: 12px; color: var(--text2); }
+    .gb-bg { height: 12px; background: #eee; border-radius: 99px; overflow: hidden; position: relative; }
+    .gb-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--azul), var(--verde));
+      transition: width .6s ease;
+    }
+    .gb-marker {
+      position: absolute; top: -2px; width: 2px; height: 16px;
+      background: var(--laranja); border-radius: 1px;
+    }
+
+    /* TABS */
+    .tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .tab {
+      padding: 7px 16px; border: none; border-radius: 99px;
+      font-size: 13px; cursor: pointer; font-weight: 500;
+      background: var(--bg2); color: var(--text2); transition: all .15s;
+    }
+    .tab:hover { background: #e8e8e8; }
+    .tab.t0.active { background: var(--azul); color: #fff; }
+    .tab.t1.active { background: var(--laranja); color: #fff; }
+    .tab.t2.active { background: var(--verde); color: #fff; }
+
+    /* METRIC CARDS */
+    .mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px,1fr)); gap: 10px; margin-bottom: 1.25rem; }
+    .mc { border-radius: var(--radius-sm); padding: .85rem 1rem; }
+    .mc0 { background: #e8f4fd; border: 0.5px solid #b3d7f5; }
+    .mc1 { background: #fef3e8; border: 0.5px solid #f7c88a; }
+    .mc2 { background: #eaf8ef; border: 0.5px solid #9ddcb4; }
+    .mc3 { background: var(--bg2); border: 0.5px solid var(--border); }
+    .ml { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+    .mv { font-size: 22px; font-weight: 600; color: var(--text); }
+    .ms { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+    /* PROGRESS BLOCKS */
+    .pb {
+      background: var(--bg); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: .75rem;
+    }
+    .pbh { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .6rem; }
+    .pbl { font-size: 14px; font-weight: 600; color: var(--text); }
+    .pbs { font-size: 12px; color: var(--text3); margin-top: 2px; }
+    .pbv { text-align: right; }
+    .pbn { font-size: 18px; font-weight: 600; }
+    .pbm { font-size: 12px; color: var(--text3); }
+    .pbbg { height: 10px; background: #eee; border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .pbfill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+    .pbf { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text3); flex-wrap: wrap; gap: 4px; }
+    .nivel-dots { display: flex; gap: 4px; align-items: center; font-size: 11px; color: var(--text3); }
+    .ndot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* PILLS */
+    .pill { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px; }
+    .p-ok { background: #d4f0dc; color: #1e7d3e; }
+    .p-warn { background: #fdefd4; color: #8a5c00; }
+    .p-danger { background: #fdd4d4; color: #8a1e1e; }
+    .p-great { background: #d4f0f0; color: #0a6e6e; }
+    .p-gray { background: #eee; color: #888; }
+
+    /* INFO BOX */
+    .info-green { background: #eaf8ef; color: #1e6b3a; border: 0.5px solid #9ddcb4; border-radius: var(--radius-sm); padding: .75rem 1rem; margin-bottom: 1rem; font-size: 13px; }
+
+    /* FILTROS + SELECT */
+    .sw { margin-bottom: 1rem; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sw label { font-size: 13px; color: var(--text2); }
+    .sw select {
+      font-size: 13px; padding: 6px 12px;
+      border: 0.5px solid #ccc; border-radius: 99px;
+      background: var(--bg); color: var(--text); cursor: pointer;
+    }
+    .filtro-nivel { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+    .fnbtn {
+      padding: 5px 12px; border: 0.5px solid #ccc; border-radius: 99px;
+      font-size: 12px; cursor: pointer; background: var(--bg);
+      color: var(--text2); font-weight: 500; transition: all .12s;
+    }
+    .fnbtn:hover { background: var(--bg2); }
+    .fnbtn.active-todos { background: #444; color: #fff; border-color: #444; }
+    .fnbtn.active-baixo { background: var(--vermelho); color: #fff; border-color: var(--vermelho); }
+    .fnbtn.active-medio { background: var(--laranja); color: #fff; border-color: var(--laranja); }
+    .fnbtn.active-alto { background: var(--verde); color: #fff; border-color: var(--verde); }
+    .fnbtn.active-sn { background: #888; color: #fff; border-color: #888; }
+
+    /* ALUNO GRID */
+    .agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 8px; }
+    .ac {
+      background: var(--bg); border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: .75rem 1rem;
+    }
+    .an { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 1px; }
+    .at { font-size: 11px; color: var(--text3); margin-bottom: 8px; }
+    .apbg { height: 6px; background: #eee; border-radius: 99px; overflow: hidden; margin-bottom: 4px; }
+    .apf { height: 100%; border-radius: 99px; }
+    .sn-badge { font-size: 10px; background: #f0f0f0; color: #aaa; padding: 1px 5px; border-radius: 4px; }
+    .traj { display: flex; gap: 3px; margin-top: 5px; align-items: center; }
+    .tj { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #ddd; }
+
+    /* MISC */
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 1rem; }
+    .li { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+    .ld { width: 10px; height: 10px; border-radius: 50%; }
+    .sec { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .75rem; }
+    .await { background: var(--bg2); border-radius: var(--radius-sm); padding: 1rem; text-align: center; color: var(--text3); font-size: 13px; margin-bottom: 8px; }
+    .empty-filter { text-align: center; padding: 2rem; color: var(--text3); font-size: 13px; }
+    .updated { text-align: right; font-size: 11px; color: var(--text3); margin-top: 1.25rem; padding-top: .75rem; border-top: 0.5px solid var(--border); }
+
+    @media (max-width: 480px) {
+      body { padding: .5rem; }
+      .app { padding: .875rem; }
+      .header { padding: .75rem 1rem; }
+      .header-title { font-size: 14px; }
+      .agrid { grid-template-columns: 1fr 1fr; }
+      .mgrid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-inner">
+      <div class="header-badge">🎮</div>
+      <div>
+        <div class="header-title">
+          <span class="g">G</span><span class="a">A</span><span class="g">M</span><span style="color:#555">IFI</span><span class="g">C</span><span class="a">A</span><span class="g">Ç</span><span class="t">ÃO</span>
+          <span class="i"> Total</span>
+        </div>
+        <div class="header-sub">Prof. Douglas Sousa · Metas 2026</div>
+      </div>
+      <div class="header-year">2026</div>
+    </div>
+  </div>
+
+  <!-- BARRA GERAL -->
+  <div class="geral-bar">
+    <div class="gb-row">
+      <span class="gb-label">Progresso rumo à meta SARESP 2026</span>
+      <div class="gb-vals">
+        <span class="gb-from">4,11</span>
+        <span style="color:#ccc">→</span>
+        <span class="gb-to">4,52</span>
+        <span class="gb-pct" id="gb-pct-text">Aguardando Prova Paulista</span>
+      </div>
+    </div>
+    <div class="gb-bg">
+      <div class="gb-fill" id="gb-fill" style="width:0%"></div>
+      <div class="gb-marker" id="gb-marker" style="left:0%"></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab t0 active" onclick="showTab('turmas',this)">Por turma</div>
+    <div class="tab t1" onclick="showTab('alunos',this)">Por aluno</div>
+    <div class="tab t2" onclick="showTab('cartas',this)">Metas de cartas</div>
+  </div>
+
+  <!-- TAB TURMAS -->
+  <div id="tab-turmas">
+    <div class="mgrid">
+      <div class="mc mc0"><div class="ml">Média 2025</div><div class="mv">4,11</div><div class="ms">SARESP geral</div></div>
+      <div class="mc mc1"><div class="ml">Meta 2026</div><div class="mv">4,52</div><div class="ms">+10% geral</div></div>
+      <div class="mc mc2"><div class="ml">Alunos</div><div class="mv">124</div><div class="ms">7 turmas</div></div>
+      <div class="mc mc3"><div class="ml">Bimestre</div><div class="mv" id="bimlabel" style="font-size:15px">—</div><div class="ms" id="bimsubLabel">selecione</div></div>
+    </div>
+    <div class="sw">
+      <label>Prova Paulista:</label>
+      <select id="bimsel" onchange="renderTurmas()">
+        <option value="0">1º bimestre</option>
+        <option value="1">2º bimestre</option>
+        <option value="2">3º bimestre</option>
+        <option value="media">Média acumulada</option>
+      </select>
+    </div>
+    <div id="turmas-list"></div>
+  </div>
+
+  <!-- TAB ALUNOS -->
+  <div id="tab-alunos" style="display:none">
+    <div class="sw">
+      <label>Turma:</label>
+      <select id="turmasel" onchange="renderAlunos()">
+        <option value="">Todas as turmas</option>
+      </select>
+      <select id="bimalunosel" onchange="renderAlunos()">
+        <option value="-1">Ref: SARESP 2025</option>
+        <option value="0">Após 1º bimestre</option>
+        <option value="1">Após 2º bimestre</option>
+        <option value="2">Após 3º bimestre</option>
+      </select>
+    </div>
+    <div class="filtro-nivel">
+      <button class="fnbtn active-todos" onclick="setFiltro('todos',this)">Todos</button>
+      <button class="fnbtn" onclick="setFiltro('baixo',this)">🔴 Baixo ≤4,0</button>
+      <button class="fnbtn" onclick="setFiltro('medio',this)">🟡 Médio 4,1–6,0</button>
+      <button class="fnbtn" onclick="setFiltro('alto',this)">🟢 Alto &gt;6,0</button>
+      <button class="fnbtn" onclick="setFiltro('sn',this)">⬜ S/N</button>
+    </div>
+    <div class="legend">
+      <div class="li"><div class="ld" style="background:#e24b4a"></div>Baixo (≤4,0)</div>
+      <div class="li"><div class="ld" style="background:#e87c1e"></div>Médio (4,1–6,0)</div>
+      <div class="li"><div class="ld" style="background:#3aaa5c"></div>Alto (&gt;6,0)</div>
+      <div class="li"><div class="ld" style="background:#ccc"></div>S/N sem nota</div>
+    </div>
+    <div id="alunos-list" class="agrid"></div>
+  </div>
+
+  <!-- TAB CARTAS -->
+  <div id="tab-cartas" style="display:none">
+    <div class="sec">Metas anuais de cartas por eixo</div>
+    <div class="info-green">Meta: mínimo 8 cartas por turma/ano · 7 turmas = 56 cartas mínimas por eixo · Dados reais da planilha.</div>
+    <div id="cartas-list"></div>
+  </div>
+
+  <div class="updated" id="updated-label"></div>
+</div>
+
+<script>
+// =====================================================================
+// DADOS — atualize aqui quando chegarem resultados da Prova Paulista
+// =====================================================================
+
+// Notas SARESP 2025 de História por aluno (null = sem nota / S/N)
+const SARESP = {
+  // 6º ano — sem coluna HIS na planilha
+  'ANDRE ALVES CARNEIRO': null, 'ELLEN PEREIRA MIRANDA': null,
+  'EMELLY CRISTINA SOUZA DAL LAGO': null, 'EVAIR RAYMUNDO FRANÇA': null,
+  'HELOISA MARTINS LIMA': null, 'JOÃO PEDRO MANCIO GROPPO': null,
+  'JOÃO VITOR RODRIGUES FORTES': null, 'JOAQUIM LIVRAMENTO OLIVEIRA': null,
+  'JULIA CARNEIRO LOPES': null, 'KAIQUE RIBEIRO BORGES': null,
+  'LUAN DE LIMA ENÉIA RAPOSO': null, 'LUCCA PEGORETTI MARCONDES': null,
+  'LUIZA MANOELA PAZINI LOURENÇO': null, 'MARCOS MACEDO DE SOUSA': null,
+  'MARIA ALICE SILVA PRADO PELLICCIARI': null, 'MARIA ESTELA DE ANDRADE SILVA': null,
+  'MARIA FERNANDA DOS SANTOS RIBEIRO': null, 'MIGUEL NEVES MEIRA DE CASTRO': null,
+  'MURILLO GUILHERME RODRIGUES FRANÇA': null, 'NICOLAS EMANUEL MIRANDA DOS SANTOS CAVALHEIRO': null,
+  // 7º ano
+  'ANA VITÓRIA PACHECO BARBOZA': 4, 'FELIPE MILER SOUSA REIS': 8,
+  'GUILHERME RAFAEL DE OLIVEIRA UCHISE': 2, 'GUSTAVO GABRIEL DE OLIVEIRA UCHISE': 4,
+  'JHONATAN ALVES VIANA DE SOUZA': 2, 'JULIA ANZOLIN MACEDO DA CRUZ DE SOUSA': 9,
+  'LUCY CORADINI SACRAMENTO LOPES': 6, 'LUCY VIEIRA REIS': 4,
+  'MANUELA FERREIRA ROSSETTO': 4, 'MIKAELL PIRES CUNHA': 5,
+  'PIERRE DE ALMEIDA ASSUNCAO': 7, 'RAFAEL DE JESUS NASCIMENTO DE ANDRADE': 7,
+  'RAFAELLA MAIELO DE CARVALHO': 5, 'RUAN RIBEIRO DA SILVA': 5,
+  'SAMUEL AMORIM DOS SANTOS': 4, 'TAMYRIS JULIANA CHIFARELLI BAPTISTA DA SILVA': 4,
+  'THIAGO RODRIGUES SILVA': 5,
+  // 8º ano
+  'ARTHUR PIETRO MIRANDA DIAS DOS SANTOS': 3, 'DUSTTIN JESUINO PEREJON AMORIM': 6,
+  'FERNANDO HENRIQUE DE SOUZA CARVALHO': 3, 'GABRIELLY DA CUNHA SILVA': 2,
+  'GABRIELLY DE OLIVEIRA UCHISE': 5, 'HENRIQUE DE SOUZA AGUIAR': 3,
+  'IASMIN ALVES VIANA DE SOUSA': 2, 'LUAN RODRIGUES BORGES': 1,
+  'LUIZ OTAVIO DE LIMA AGUIAR LEHMANN': 4, 'MANUELLA SANTANA CUNHA': 2,
+  'MARCELO GIOVANINI SILVA': null, 'PAULO HENRIK MARTINS FERRARI': 3,
+  'PEDRO PEREIRA DE CARVALHO': 6, 'RAFAEL RIBEIRO FENDER': 2,
+  'SILAS INACIO MENDES DA SILVA': 2, 'THEO PEREIRA LISBOA LOPES': 3,
+  // 9º ano
+  'DANIELLY VITORIA BRITO DA SILVA': 4, 'ENZO MARTINS DOS SANTOS': 3,
+  'FELIPE JOSE MOLINARI SOUZA': 3, 'GABRIEL DE CAMPOS PONTES': 1,
+  'HENRIQUE MULLER RIBEIRO DA SILVA': 2, 'IZABELA SCATOLIN ANDRADE': 5,
+  'JULIA REIS DE SOUZA': 3, 'LORRANY EMANUELE SILVA DE MORAIS': 3,
+  'LUARA TAVARES FLORIDO': 5, 'LUCAS DA SILVA ALVES': 2,
+  'LUIS CAETANO ESTEVAM FACTORE SELLA': 7, 'LUIS GABRIEL SARDINHA DE LIMA': null,
+  'MAXMILIANO MENDES DA SILVA': 3, 'PEDRO ERNANDE FARIAS LUCIO': 2,
+  'RAPHAELLA CARNEIRO SOUZA': 6, 'SAMUEL DE SOUZA FRANCA': null,
+  'THAYLA FRANCA OLIVEIRA': 6, 'VINICIUS TEODORO DA CUNHA': null,
+  // 1ª série
+  'ACAUA BRUNO PEREIRA MIRANDA': 4, 'AILTON GOMES PUPO NETTO': null,
+  'ANNA CAROLINA LOPES BRITO': null, 'ARTHUR RIPARI DE ANDRADE': 3,
+  'CAMILY LETICIA CHIFARELLI BAPTISTA DA SILVA': null, 'HENRIQUE FERREIRA CARNEIRO': null,
+  'ISAIAS RODRIGUES DE SOUZA RIBEIRO': 5, 'JENNIFER LARA BARBOSA': null,
+  'JOÃO PEDRO MOLINARI SOUZA': 5, 'JOAO VICTOR DA SILVA MARTINS': 6,
+  'KAUA ARTILIA MIRANDA': 10, 'KAYKE FERREIRA DA SILVA': 3,
+  'LANNA GABRIELLY VILELA DA ROCHA': null, 'LUCIANO RODRIGUES MARQUES': 5,
+  'LUIZ HENRIQUE DE OLIVEIRA LIMA': null, 'MARIA CLARA SOUZA PERES ALVES': null,
+  'MARIA LUIZA SOUZA ROCHA DA SILVA': null, 'PABLO BERTHO DE SOUZA': null,
+  'PEDRO HENRIQUE DA SILVA RODRIGUES': null, 'RAFAEL RIBEIRO DA SILVA': null,
+  'VITORIA LUIZA DIPOLDI AGUIAR': null,
+  // 2ª série
+  'ANDRESSA VITORIA ARAUJO DE LIMA': 2.5, 'DANILO RODRIGUES FORTES': 5,
+  'ISABELLY CAROLINE PEDROSO PEREIRA': null, 'LUAN TAVARES FLORIDO': 3.75,
+  'LUANY GABRIELLY MARQUES ALVES': 7.5, 'MARIA CECILIA LOPES MARTINS': 3.75,
+  'MARIANA VICTORIA ASSIS DE MELLO': 7.5, 'MATHEUS ORTEGA CERAVOLO INCROCCI': 3.75,
+  'PAULO RICARDO MACHADO DE CARVALHO': 6.25, 'SOPHIA DE SOUZA CARVALHO': 3.75,
+  'TONNY SANTOS SCATOLIN': 3.75, 'TUANNY ARIADNE BARRIONUEVO RODRIGUES': 7.5,
+  'VALBER RAYMUNDO FRANCA': 1.25, 'VITORIA SANTOS SCATOLIN': 7.5,
+  'LIVIA GONÇALVES SIMÕES': null,
+  // 3ª série
+  'ALINE RODRIGUES FORTES': 6.25, 'ANA CLARA TRUDES CORDEIRO': 1.25,
+  'CRISTHIAN ALVES DA CUNHA': 3.75, 'DIEGO JUAN CHAVES DA ROCHA': 1.25,
+  'JULLYA OLIVEIRA QUINTANA': 2.5, 'LAURA MARQUES': 1.25,
+  'LORRAINE DE MEDEIROS MARQUES': 5, 'LUAN RENATO INCROCCI DA SILVEIRA': null,
+  'MANOELLY MARTINS FERRARI': 3.75, 'MARIA FERNANDA FORTES DOMINGUES': 1.25,
+  'NAIOMI ZWARG FORTES': 3.75, 'PABLO HENRY FORTES FERREIRA': 1.25,
+  'PAMELA GABRIELLY RIBEIRO MARCIANO': 2.5, 'RAUL FERREIRA DE SOUZA FILHO': 3.75,
+  'VITORIA SILVA ROSSETTO': 0, 'VIVIANE DA SILVA FERREIRA': 1.25,
+};
+
+// Metas SARESP por turma
+// provas: [1ºbim, 2ºbim, 3ºbim] — preencha com as médias da turma ao longo do ano
+const TURMAS = [
+  { turma: '6º ano',   s25: 5.1, meta: 5.2, provas: [null, null, null], cor: '#1a7fc4' },
+  { turma: '7º ano',   s25: 2.7, meta: 4.5, provas: [null, null, null], cor: '#e87c1e' },
+  { turma: '8º ano',   s25: 3.7, meta: 4.1, provas: [null, null, null], cor: '#3aaa5c' },
+  { turma: '9º ano',   s25: 5.8, meta: 6.0, provas: [null, null, null], cor: '#1a7fc4' },
+  { turma: '1ª série', s25: 5.3, meta: 5.5, provas: [null, null, null], cor: '#e87c1e' },
+  { turma: '2ª série', s25: 2.8, meta: 4.8, provas: [null, null, null], cor: '#3aaa5c' },
+  { turma: '3ª série', s25: 3.4, meta: 3.6, provas: [null, null, null], cor: '#1a7fc4' },
+];
+
+// Lista de alunos (pp = notas Prova Paulista por bimestre [1º,2º,3º])
+const ALUNOS_BASE = [
+  { nome: 'ANDRE ALVES CARNEIRO', turma: '6º ano' },
+  { nome: 'ELLEN PEREIRA MIRANDA', turma: '6º ano' },
+  { nome: 'EMELLY CRISTINA SOUZA DAL LAGO', turma: '6º ano' },
+  { nome: 'EVAIR RAYMUNDO FRANÇA', turma: '6º ano' },
+  { nome: 'HELOISA MARTINS LIMA', turma: '6º ano' },
+  { nome: 'JOÃO PEDRO MANCIO GROPPO', turma: '6º ano' },
+  { nome: 'JOÃO VITOR RODRIGUES FORTES', turma: '6º ano' },
+  { nome: 'JOAQUIM LIVRAMENTO OLIVEIRA', turma: '6º ano' },
+  { nome: 'JULIA CARNEIRO LOPES', turma: '6º ano' },
+  { nome: 'KAIQUE RIBEIRO BORGES', turma: '6º ano' },
+  { nome: 'LUAN DE LIMA ENÉIA RAPOSO', turma: '6º ano' },
+  { nome: 'LUCCA PEGORETTI MARCONDES', turma: '6º ano' },
+  { nome: 'LUIZA MANOELA PAZINI LOURENÇO', turma: '6º ano' },
+  { nome: 'MARCOS MACEDO DE SOUSA', turma: '6º ano' },
+  { nome: 'MARIA ALICE SILVA PRADO PELLICCIARI', turma: '6º ano' },
+  { nome: 'MARIA ESTELA DE ANDRADE SILVA', turma: '6º ano' },
+  { nome: 'MARIA FERNANDA DOS SANTOS RIBEIRO', turma: '6º ano' },
+  { nome: 'MIGUEL NEVES MEIRA DE CASTRO', turma: '6º ano' },
+  { nome: 'MURILLO GUILHERME RODRIGUES FRANÇA', turma: '6º ano' },
+  { nome: 'NICOLAS EMANUEL MIRANDA DOS SANTOS CAVALHEIRO', turma: '6º ano' },
+  { nome: 'ANA VITÓRIA PACHECO BARBOZA', turma: '7º ano' },
+  { nome: 'FELIPE MILER SOUSA REIS', turma: '7º ano' },
+  { nome: 'GUILHERME RAFAEL DE OLIVEIRA UCHISE', turma: '7º ano' },
+  { nome: 'GUSTAVO GABRIEL DE OLIVEIRA UCHISE', turma: '7º ano' },
+  { nome: 'JHONATAN ALVES VIANA DE SOUZA', turma: '7º ano' },
+  { nome: 'JULIA ANZOLIN MACEDO DA CRUZ DE SOUSA', turma: '7º ano' },
+  { nome: 'LUCY CORADINI SACRAMENTO LOPES', turma: '7º ano' },
+  { nome: 'LUCY VIEIRA REIS', turma: '7º ano' },
+  { nome: 'MANUELA FERREIRA ROSSETTO', turma: '7º ano' },
+  { nome: 'MIKAELL PIRES CUNHA', turma: '7º ano' },
+  { nome: 'PIERRE DE ALMEIDA ASSUNCAO', turma: '7º ano' },
+  { nome: 'RAFAEL DE JESUS NASCIMENTO DE ANDRADE', turma: '7º ano' },
+  { nome: 'RAFAELLA MAIELO DE CARVALHO', turma: '7º ano' },
+  { nome: 'RUAN RIBEIRO DA SILVA', turma: '7º ano' },
+  { nome: 'SAMUEL AMORIM DOS SANTOS', turma: '7º ano' },
+  { nome: 'TAMYRIS JULIANA CHIFARELLI BAPTISTA DA SILVA', turma: '7º ano' },
+  { nome: 'THIAGO RODRIGUES SILVA', turma: '7º ano' },
+  { nome: 'ARTHUR PIETRO MIRANDA DIAS DOS SANTOS', turma: '8º ano' },
+  { nome: 'DUSTTIN JESUINO PEREJON AMORIM', turma: '8º ano' },
+  { nome: 'FERNANDO HENRIQUE DE SOUZA CARVALHO', turma: '8º ano' },
+  { nome: 'GABRIELLY DA CUNHA SILVA', turma: '8º ano' },
+  { nome: 'GABRIELLY DE OLIVEIRA UCHISE', turma: '8º ano' },
+  { nome: 'HENRIQUE DE SOUZA AGUIAR', turma: '8º ano' },
+  { nome: 'IASMIN ALVES VIANA DE SOUSA', turma: '8º ano' },
+  { nome: 'LUAN RODRIGUES BORGES', turma: '8º ano' },
+  { nome: 'LUIZ OTAVIO DE LIMA AGUIAR LEHMANN', turma: '8º ano' },
+  { nome: 'MANUELLA SANTANA CUNHA', turma: '8º ano' },
+  { nome: 'MARCELO GIOVANINI SILVA', turma: '8º ano' },
+  { nome: 'PAULO HENRIK MARTINS FERRARI', turma: '8º ano' },
+  { nome: 'PEDRO PEREIRA DE CARVALHO', turma: '8º ano' },
+  { nome: 'RAFAEL RIBEIRO FENDER', turma: '8º ano' },
+  { nome: 'SILAS INACIO MENDES DA SILVA', turma: '8º ano' },
+  { nome: 'THEO PEREIRA LISBOA LOPES', turma: '8º ano' },
+  { nome: 'DANIELLY VITORIA BRITO DA SILVA', turma: '9º ano' },
+  { nome: 'ENZO MARTINS DOS SANTOS', turma: '9º ano' },
+  { nome: 'FELIPE JOSE MOLINARI SOUZA', turma: '9º ano' },
+  { nome: 'GABRIEL DE CAMPOS PONTES', turma: '9º ano' },
+  { nome: 'HENRIQUE MULLER RIBEIRO DA SILVA', turma: '9º ano' },
+  { nome: 'IZABELA SCATOLIN ANDRADE', turma: '9º ano' },
+  { nome: 'JULIA REIS DE SOUZA', turma: '9º ano' },
+  { nome: 'LORRANY EMANUELE SILVA DE MORAIS', turma: '9º ano' },
+  { nome: 'LUARA TAVARES FLORIDO', turma: '9º ano' },
+  { nome: 'LUCAS DA SILVA ALVES', turma: '9º ano' },
+  { nome: 'LUIS CAETANO ESTEVAM FACTORE SELLA', turma: '9º ano' },
+  { nome: 'LUIS GABRIEL SARDINHA DE LIMA', turma: '9º ano' },
+  { nome: 'MAXMILIANO MENDES DA SILVA', turma: '9º ano' },
+  { nome: 'PEDRO ERNANDE FARIAS LUCIO', turma: '9º ano' },
+  { nome: 'RAPHAELLA CARNEIRO SOUZA', turma: '9º ano' },
+  { nome: 'SAMUEL DE SOUZA FRANCA', turma: '9º ano' },
+  { nome: 'THAYLA FRANCA OLIVEIRA', turma: '9º ano' },
+  { nome: 'VINICIUS TEODORO DA CUNHA', turma: '9º ano' },
+  { nome: 'ACAUA BRUNO PEREIRA MIRANDA', turma: '1ª série' },
+  { nome: 'AILTON GOMES PUPO NETTO', turma: '1ª série' },
+  { nome: 'ANNA CAROLINA LOPES BRITO', turma: '1ª série' },
+  { nome: 'ARTHUR RIPARI DE ANDRADE', turma: '1ª série' },
+  { nome: 'CAMILY LETICIA CHIFARELLI BAPTISTA DA SILVA', turma: '1ª série' },
+  { nome: 'HENRIQUE FERREIRA CARNEIRO', turma: '1ª série' },
+  { nome: 'ISAIAS RODRIGUES DE SOUZA RIBEIRO', turma: '1ª série' },
+  { nome: 'JENNIFER LARA BARBOSA', turma: '1ª série' },
+  { nome: 'JOÃO PEDRO MOLINARI SOUZA', turma: '1ª série' },
+  { nome: 'JOAO VICTOR DA SILVA MARTINS', turma: '1ª série' },
+  { nome: 'KAUA ARTILIA MIRANDA', turma: '1ª série' },
+  { nome: 'KAYKE FERREIRA DA SILVA', turma: '1ª série' },
+  { nome: 'LANNA GABRIELLY VILELA DA ROCHA', turma: '1ª série' },
+  { nome: 'LUCIANO RODRIGUES MARQUES', turma: '1ª série' },
+  { nome: 'LUIZ HENRIQUE DE OLIVEIRA LIMA', turma: '1ª série' },
+  { nome: 'MARIA CLARA SOUZA PERES ALVES', turma: '1ª série' },
+  { nome: 'MARIA LUIZA SOUZA ROCHA DA SILVA', turma: '1ª série' },
+  { nome: 'PABLO BERTHO DE SOUZA', turma: '1ª série' },
+  { nome: 'PEDRO HENRIQUE DA SILVA RODRIGUES', turma: '1ª série' },
+  { nome: 'RAFAEL RIBEIRO DA SILVA', turma: '1ª série' },
+  { nome: 'VITORIA LUIZA DIPOLDI AGUIAR', turma: '1ª série' },
+  { nome: 'ANDRESSA VITORIA ARAUJO DE LIMA', turma: '2ª série' },
+  { nome: 'DANILO RODRIGUES FORTES', turma: '2ª série' },
+  { nome: 'ISABELLY CAROLINE PEDROSO PEREIRA', turma: '2ª série' },
+  { nome: 'LUAN TAVARES FLORIDO', turma: '2ª série' },
+  { nome: 'LUANY GABRIELLY MARQUES ALVES', turma: '2ª série' },
+  { nome: 'MARIA CECILIA LOPES MARTINS', turma: '2ª série' },
+  { nome: 'MARIANA VICTORIA ASSIS DE MELLO', turma: '2ª série' },
+  { nome: 'MATHEUS ORTEGA CERAVOLO INCROCCI', turma: '2ª série' },
+  { nome: 'PAULO RICARDO MACHADO DE CARVALHO', turma: '2ª série' },
+  { nome: 'SOPHIA DE SOUZA CARVALHO', turma: '2ª série' },
+  { nome: 'TONNY SANTOS SCATOLIN', turma: '2ª série' },
+  { nome: 'TUANNY ARIADNE BARRIONUEVO RODRIGUES', turma: '2ª série' },
+  { nome: 'VALBER RAYMUNDO FRANCA', turma: '2ª série' },
+  { nome: 'VITORIA SANTOS SCATOLIN', turma: '2ª série' },
+  { nome: 'LIVIA GONÇALVES SIMÕES', turma: '2ª série' },
+  { nome: 'ALINE RODRIGUES FORTES', turma: '3ª série' },
+  { nome: 'ANA CLARA TRUDES CORDEIRO', turma: '3ª série' },
+  { nome: 'CRISTHIAN ALVES DA CUNHA', turma: '3ª série' },
+  { nome: 'DIEGO JUAN CHAVES DA ROCHA', turma: '3ª série' },
+  { nome: 'JULLYA OLIVEIRA QUINTANA', turma: '3ª série' },
+  { nome: 'LAURA MARQUES', turma: '3ª série' },
+  { nome: 'LORRAINE DE MEDEIROS MARQUES', turma: '3ª série' },
+  { nome: 'LUAN RENATO INCROCCI DA SILVEIRA', turma: '3ª série' },
+  { nome: 'MANOELLY MARTINS FERRARI', turma: '3ª série' },
+  { nome: 'MARIA FERNANDA FORTES DOMINGUES', turma: '3ª série' },
+  { nome: 'NAIOMI ZWARG FORTES', turma: '3ª série' },
+  { nome: 'PABLO HENRY FORTES FERREIRA', turma: '3ª série' },
+  { nome: 'PAMELA GABRIELLY RIBEIRO MARCIANO', turma: '3ª série' },
+  { nome: 'RAUL FERREIRA DE SOUZA FILHO', turma: '3ª série' },
+  { nome: 'VITORIA SILVA ROSSETTO', turma: '3ª série' },
+  { nome: 'VIVIANE DA SILVA FERREIRA', turma: '3ª série' },
+];
+
+// Cartas entregues — atualize atual conforme o ano avançar
+const CARTAS = [
+  { eixo: 'Protagonismo Juvenil', colecao: 'Mestres da Cultura', meta: 56, atual: 7, cor: '#e87c1e' },
+  { eixo: 'Iniciação Científica',  colecao: 'Pesquisadores',      meta: 56, atual: 0, cor: '#3aaa5c' },
+];
+
+// =====================================================================
+// LÓGICA
+// =====================================================================
+const PREP = new Set(['da','de','do','das','dos','e','a','o','em','na','no']);
+const T_CORES = { '6º ano':'#1a7fc4','7º ano':'#e87c1e','8º ano':'#3aaa5c','9º ano':'#1a7fc4','1ª série':'#e87c1e','2ª série':'#3aaa5c','3ª série':'#1a7fc4' };
+
+function nomeAb(n) {
+  const p = n.trim().split(' ').filter(x => x);
+  if (p.length <= 2) return p.map(cap).join(' ');
+  const ini = p.slice(1,-1).filter(x => !PREP.has(x.toLowerCase())).map(x => x[0].toUpperCase()).join('');
+  return (ini ? `${p[0]} ${ini} ${p[p.length-1]}` : `${p[0]} ${p[p.length-1]}`).split(' ').map(cap).join(' ');
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
+function nivel(n) { if (n === null) return 'sn'; if (n <= 4) return 'baixo'; if (n <= 6) return 'medio'; return 'alto'; }
+function cor(n) { if (n === null) return '#ccc'; const v = nivel(n); return v==='baixo'?'#e24b4a':v==='medio'?'#e87c1e':'#3aaa5c'; }
+function meta10(r) { if (r === null) return null; if (r >= 8) return r; return Math.min(10, Math.round(r * 1.1 * 10) / 10); }
+function statusA(ref, res) {
+  if (ref === null || res === null) return { l: 'Aguardando', p: 'p-gray' };
+  if (nivel(ref) === 'alto' && nivel(res) === 'alto') return { l: 'Meta atingida', p: 'p-ok' };
+  if ((res - ref) / ref >= 0.099) return { l: 'Meta parcial atingida', p: 'p-ok' };
+  if (res >= ref) return { l: 'Crescimento', p: 'p-warn' };
+  return { l: 'Abaixo da meta', p: 'p-danger' };
+}
+
+const ALUNOS = ALUNOS_BASE.map(a => ({ ...a, s25: SARESP[a.nome] ?? null, pp: [null, null, null] }));
+let filtroNivel = 'todos';
+
+function updateGeralBar() {
+  const vals = TURMAS.flatMap(t => t.provas.filter(v => v !== null));
+  if (!vals.length) { document.getElementById('gb-pct-text').textContent = 'Aguardando Prova Paulista'; return; }
+  const atual = vals.reduce((a,b) => a+b, 0) / vals.length;
+  const pct = Math.min(100, Math.max(0, Math.round(((atual - 4.11) / (4.52 - 4.11)) * 100)));
+  document.getElementById('gb-fill').style.width = pct + '%';
+  document.getElementById('gb-pct-text').textContent = atual.toFixed(2) + ' (' + pct + '% do caminho)';
+}
+
+function renderTurmas() {
+  const bim = document.getElementById('bimsel').value;
+  const BL = ['1º bimestre','2º bimestre','3º bimestre'];
+  const isM = bim === 'media';
+  document.getElementById('bimlabel').textContent = isM ? 'Méd.' : BL[+bim].split(' ')[0];
+  document.getElementById('bimsubLabel').textContent = isM ? 'Acumulada' : 'Prova Paulista';
+  updateGeralBar();
+
+  document.getElementById('turmas-list').innerHTML = TURMAS.map(t => {
+    let ref, sub;
+    if (isM) {
+      const v = t.provas.filter(x => x !== null);
+      ref = v.length ? Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10 : null;
+      sub = v.length ? `Média ${v.length} bimestre(s)` : 'Aguardando dados';
+    } else { ref = t.provas[+bim]; sub = `Prova Paulista ${BL[+bim]}`; }
+
+    const da = ALUNOS.filter(a => a.turma === t.turma);
+    const nb = da.filter(a => a.s25 !== null && a.s25 <= 4).length;
+    const nm = da.filter(a => a.s25 !== null && a.s25 > 4 && a.s25 <= 6).length;
+    const na = da.filter(a => a.s25 !== null && a.s25 > 6).length;
+    const nsn = da.filter(a => a.s25 === null).length;
+    const dots = `<div class="nivel-dots"><span class="ndot" style="background:#e24b4a"></span>${nb}&nbsp;<span class="ndot" style="background:#e87c1e;margin-left:4px"></span>${nm}&nbsp;<span class="ndot" style="background:#3aaa5c;margin-left:4px"></span>${na}${nsn?`&nbsp;<span style="color:#bbb">S/N ${nsn}</span>`:''}</div>`;
+
+    if (ref === null) return `<div class="pb" style="border-left:4px solid ${t.cor}"><div class="pbh"><div><div class="pbl">${t.turma}</div><div class="pbs">SARESP 2025: ${t.s25.toFixed(1)} · Meta 2026: ${t.meta.toFixed(1)}</div></div><div class="pbv"><div class="pbn" style="color:#ccc">—</div><div class="pbm">meta ${t.meta.toFixed(1)}</div></div></div><div class="await">Aguardando dados · ${sub}</div>${dots}</div>`;
+
+    const pct = Math.min(100, Math.round(ref/t.meta*100));
+    const c = cor(ref);
+    const nv = nivel(ref);
+    let pc, pl;
+    if (nv === 'alto') { pc = 'p-great'; pl = 'Alto desempenho'; }
+    else if (pct >= 100) { pc = 'p-ok'; pl = 'Meta atingida'; }
+    else if (pct >= 70) { pc = 'p-warn'; pl = 'No caminho'; }
+    else { pc = 'p-danger'; pl = 'Atenção necessária'; }
+    return `<div class="pb" style="border-left:4px solid ${t.cor}"><div class="pbh"><div><div class="pbl">${t.turma}</div><div class="pbs">${sub} · Meta: ${t.meta.toFixed(1)}</div></div><div class="pbv"><div class="pbn" style="color:${c}">${ref.toFixed(1)}</div><div class="pbm">meta ${t.meta.toFixed(1)}</div></div></div><div class="pbbg"><div class="pbfill" style="width:${pct}%;background:${c}"></div></div><div class="pbf"><span class="pill ${pc}">${pl}</span>${dots}<span>${pct}% · falta ${Math.max(0,Math.round((t.meta-ref)*10)/10)} pts</span></div></div>`;
+  }).join('');
+}
+
+function setFiltro(nv, btn) {
+  filtroNivel = nv;
+  document.querySelectorAll('.fnbtn').forEach(b => b.className = 'fnbtn');
+  btn.className = 'fnbtn active-' + nv;
+  renderAlunos();
+}
+
+function renderAlunos() {
+  const tf = document.getElementById('turmasel').value;
+  const bim = parseInt(document.getElementById('bimalunosel').value);
+  let lista = tf ? ALUNOS.filter(a => a.turma === tf) : ALUNOS;
+  if (filtroNivel !== 'todos') lista = lista.filter(a => filtroNivel === 'sn' ? a.s25 === null : nivel(a.s25) === filtroNivel);
+  if (!lista.length) { document.getElementById('alunos-list').innerHTML = '<div class="empty-filter">Nenhum aluno neste filtro.</div>'; return; }
+
+  document.getElementById('alunos-list').innerHTML = lista.map(a => {
+    let ref, res, rL, sL;
+    if (bim === -1) { ref = a.s25; res = a.pp[0]; rL = 'SARESP'; sL = 'PP 1º'; }
+    else { ref = a.pp[bim]; res = bim < 2 ? a.pp[bim+1] : null; rL = `PP ${bim+1}º`; sL = bim < 2 ? `PP ${bim+2}º` : '—'; }
+    const st = res !== null ? statusA(ref, res) : { l: 'Aguardando', p: 'p-gray' };
+    const rc = cor(ref);
+    const pct = ref !== null ? Math.min(100, Math.round(ref/10*100)) : 0;
+    const mt = meta10(ref);
+    const tc = T_CORES[a.turma] || '#1a7fc4';
+    const traj = a.pp.map(v => `<div class="tj" style="background:${v!==null?cor(v):'#eee'}" title="${v!==null?v.toFixed(1):'—'}"></div>`).join('');
+    const snB = ref === null ? '<span class="sn-badge">S/N</span>' : '';
+    return `<div class="ac" style="border-top:3px solid ${tc}"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="an" title="${a.nome}">${nomeAb(a.nome)}</div>${snB}</div><div class="at">${a.turma}</div><div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:5px"><span>${rL}: <strong style="color:${rc}">${ref!==null?ref.toFixed(1):'S/N'}</strong></span><span>${sL}: <strong style="color:${cor(res)}">${res!==null?res.toFixed(1):'—'}</strong></span></div><div class="apbg"><div class="apf" style="width:${pct}%;background:${rc}"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px"><span class="pill ${st.p}" style="font-size:10px">${st.l}</span><span style="font-size:11px;color:#888">${mt!==null?'→ '+mt.toFixed(1):'—'}</span></div><div class="traj" title="PP1 · PP2 · PP3">${traj}</div></div>`;
+  }).join('');
+}
+
+function renderCartas() {
+  document.getElementById('cartas-list').innerHTML = CARTAS.map(c => {
+    const pct = Math.min(100, Math.round(c.atual/c.meta*100));
+    return `<div class="pb" style="border:0.5px solid ${c.cor}40;background:${c.cor}0d"><div class="pbh"><div><div class="pbl" style="color:${c.cor}">${c.eixo}</div><div class="pbs">Coleção ${c.colecao} · meta: ${c.meta} cartas (8/turma)</div></div><div class="pbv"><div style="font-size:32px;font-weight:600;color:${c.cor}">${c.atual}</div><div class="pbm">de ${c.meta}</div></div></div><div class="pbbg"><div class="pbfill" style="width:${pct}%;background:${c.cor}"></div></div><div class="pbf"><span class="pill" style="background:${c.cor}25;color:${c.cor}">${pct}% da meta</span><span style="color:${c.cor}">faltam ${c.meta-c.atual} cartas</span></div></div>`;
+  }).join('');
+}
+
+function showTab(t, el) {
+  ['turmas','alunos','cartas'].forEach(x => { document.getElementById('tab-'+x).style.display = x===t?'block':'none'; });
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Popular select de turmas
+const sel = document.getElementById('turmasel');
+[...new Set(ALUNOS.map(a => a.turma))].forEach(t => {
+  const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o);
+});
+
+// Data de atualização
+document.getElementById('updated-label').textContent = 'Última atualização: ' + new Date().toLocaleDateString('pt-BR');
+
+// Init
+renderTurmas(); renderAlunos(); renderCartas(); updateGeralBar();
+</script>
+</body>
+</html>
